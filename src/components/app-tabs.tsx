@@ -7,8 +7,8 @@ export default function AppTabs() {
   return (
     <NativeTabs
       backgroundColor={c.background}
-      indicatorColor={c.surface}
-      iconColor={{ default: c.textSecondary, selected: c.text }}
+      indicatorColor={c.accentSoft}
+      iconColor={{ default: c.textSecondary, selected: c.accent }}
       labelStyle={{ default: { color: c.textSecondary }, selected: { color: c.text } }}>
       <NativeTabs.Trigger name="index">
         <NativeTabs.Trigger.Label>Reply</NativeTabs.Trigger.Label>

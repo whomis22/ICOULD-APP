@@ -37,8 +37,8 @@ type TabButtonProps = Omit<TabTriggerSlotProps, 'ref'> & Pick<ComponentProps<typ
 function TabButton({ children, isFocused, ...props }: TabButtonProps) {
   const c = useTheme();
   return (
-    <Pressable {...props} style={[styles.tab, isFocused && { backgroundColor: c.inverse }]}>
-      <Text style={[styles.tabText, { color: isFocused ? c.onInverse : c.textSecondary }]}>{children}</Text>
+    <Pressable {...props} style={[styles.tab, isFocused && { backgroundColor: c.accent }]}>
+      <Text style={[styles.tabText, { color: isFocused ? c.onAccent : c.textSecondary }]}>{children}</Text>
     </Pressable>
   );
 }

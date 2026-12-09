@@ -65,7 +65,7 @@ export default function ReplyScreen() {
           <Label>Your options</Label>
           {result.options.map((o, i) => (
             <Card key={i}>
-              <Text style={{ color: c.text, fontSize: 13, fontWeight: '800', letterSpacing: 1 }}>
+              <Text style={{ color: c.text, fontSize: 13, fontWeight: '600', letterSpacing: 1 }}>
                 {String(i + 1).padStart(2, '0')} · {o.label.toUpperCase()}
               </Text>
               <Body>{o.text}</Body>
