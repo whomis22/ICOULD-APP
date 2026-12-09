@@ -14,6 +14,7 @@ import type {
   WriteRequest,
   WriteResult,
 } from '../types';
+import { demoChat, demoLearn, demoReply, demoThink, demoWrite } from './demo';
 import { obj, str, strArray, type AIProvider } from './provider.server';
 
 const HOUSE_RULES = `You are I COULD, a warm, clear everyday assistant for adults.
@@ -48,18 +49,6 @@ export async function reply(ai: AIProvider | null, req: ReplyRequest): Promise<R
   });
 }
 
-function demoReply(req: ReplyRequest): ReplyResult {
-  return {
-    read: `Demo mode: add an AI key to get real replies. In a ${req.tone.toLowerCase()} tone, you'd see a short read of the message here.`,
-    replies: [
-      'I understand. Take care ♡',
-      'Thanks for being honest. I wish you the best.',
-      'Okay, I respect that.',
-      'No worries, hope you’re well.',
-      'That’s fair, take care.',
-    ],
-  };
-}
 
 // ---------- Help me learn ----------
 
@@ -94,16 +83,6 @@ export async function learn(ai: AIProvider | null, req: LearnRequest): Promise<L
   });
 }
 
-function demoLearn(): LearnResult {
-  return {
-    title: 'Solve 3(x + 2) = 15',
-    answer: 'x = 3',
-    explanation: 'Demo mode: add an AI key to get help with your own question. We undo each step around x, one at a time.',
-    steps: ['Expand the brackets: 3x + 6 = 15', 'Subtract 6 from both sides: 3x = 9', 'Divide both sides by 3: x = 3'],
-    remember: 'Remember: whatever you do to one side, do to the other.',
-    practice: 'Try this one: 2(x + 4) = 18',
-  };
-}
 
 // ---------- Let's write ----------
 
@@ -126,13 +105,6 @@ export async function write(ai: AIProvider | null, req: WriteRequest): Promise<W
   return ai.json<WriteResult>({ system: WRITE_SYSTEM, text, schema: obj({ text: str }), tier: 'fast', effort: 'low' });
 }
 
-function demoWrite(req: WriteRequest): WriteResult {
-  if (req.revise?.instruction === 'shorter') return { text: 'Hi, I’ll be out of office next week. Let me know if you need anything.\n\nBest wishes,\n[Your name]' };
-  if (req.revise) return { text: 'Dear [Name],\n\nI am writing to let you know that I will be out of the office next week. Please let me know if you require anything before then.\n\nKind regards,\n[Your name]' };
-  return {
-    text: 'Hi,\n\nI hope you’re well! I just wanted to let you know that I’ll be out of office next week. Please let me know if you need anything.\n\nBest wishes,\n[Your name]\n\n(Demo mode: add an AI key to write your own.)',
-  };
-}
 
 // ---------- Let's think ----------
 
@@ -157,19 +129,6 @@ export async function think(ai: AIProvider | null, req: ThinkRequest): Promise<T
   });
 }
 
-function demoThink(): ThinkResult {
-  return {
-    title: '5 ideas for a fun girls’ night in (demo)',
-    points: [
-      { title: 'Movie night with snacks', detail: 'Pick a theme and everyone brings one snack.' },
-      { title: 'DIY spa night', detail: 'Face masks, nail painting and a calm playlist.' },
-      { title: 'Paint and sip', detail: 'Cheap canvases and a simple tutorial on YouTube.' },
-      { title: 'Board games', detail: 'Mix one quick party game with one longer strategy game.' },
-      { title: 'Cook a new recipe together', detail: 'Choose a cuisine nobody has tried making before.' },
-    ],
-    next_step: 'Add an AI key to get ideas for your own situation.',
-  };
-}
 
 // ---------- Ask anything ----------
 
@@ -178,7 +137,7 @@ You are chatting with the user about anything they like. Keep answers friendly a
 usually under 150 words unless they ask for more. Short numbered lists are fine as plain text (1. 2. 3.).`;
 
 export async function chat(ai: AIProvider | null, req: ChatRequest): Promise<ChatResult> {
-  if (!ai) return { text: 'Demo mode: add an AI key and I’ll answer for real. Ask me anything, from trip ideas to tricky questions.' };
+  if (!ai) return demoChat();
   const text = await ai.chat({ tier: 'fast', system: CHAT_SYSTEM, messages: req.messages, effort: 'low' });
   return { text };
 }
