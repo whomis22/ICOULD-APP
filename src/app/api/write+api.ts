@@ -1,6 +1,6 @@
 import { write } from '@/lib/ai/assistants.server';
 import { handle, oneOf, text } from '@/lib/ai/route.server';
-import { TONES, WRITING_TYPES, type WriteRequest } from '@/lib/types';
+import { TONES, WRITING_STYLES, WRITING_TYPES, type WriteRequest } from '@/lib/types';
 
 export function POST(request: Request) {
   return handle<WriteRequest, unknown>(
@@ -17,6 +17,7 @@ export function POST(request: Request) {
         audience: text(b.audience, 500),
         purpose,
         tone: oneOf(b.tone, TONES, 'Friendly'),
+        style: b.style ? oneOf(b.style, WRITING_STYLES, 'Natural') : undefined,
         revise,
       };
     },

@@ -4,6 +4,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
+import { HistoryProvider } from '@/lib/history';
 import { ProfileProvider } from '@/lib/profile';
 import { AppThemeProvider, useAppTheme } from '@/theme/theme-provider';
 
@@ -51,7 +52,9 @@ export default function RootLayout() {
   return (
     <AppThemeProvider>
       <ProfileProvider>
-        <ThemedApp />
+        <HistoryProvider>
+          <ThemedApp />
+        </HistoryProvider>
       </ProfileProvider>
     </AppThemeProvider>
   );

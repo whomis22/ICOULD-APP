@@ -6,9 +6,8 @@ import { Sparkle, Wordmark } from '@/components/wordmark';
 import { Type } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useProfile } from '@/lib/profile';
+import { PRICE, TRIAL_DAYS } from '@/lib/trial';
 
-const PRICE = '$3.99';
-const TRIAL_DAYS = 3;
 
 const PERKS = [`${TRIAL_DAYS} days free`, 'Full access to all features', `${PRICE}/month afterwards`, 'Cancel anytime'];
 

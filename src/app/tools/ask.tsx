@@ -3,10 +3,12 @@ import { useRef, useState, type ComponentRef } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { SaveButton } from '@/components/save-button';
 import { Background, CopyIcon, EmptyState, Notice } from '@/components/ui';
 import { MaxContentWidth, Radius, Spacing, Type } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { post } from '@/lib/api';
+import { newId, useHistory } from '@/lib/history';
 import type { ChatMessage, ChatResult } from '@/lib/types';
 
 export default function AskScreen() {
@@ -17,6 +19,9 @@ export default function AskScreen() {
   const [error, setError] = useState<string | null>(null);
   const [demo, setDemo] = useState(false);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  // One history entry per chat, updated after every answer.
+  const [chatId] = useState(newId);
+  const { record } = useHistory();
 
   async function send() {
     const text = draft.trim();
@@ -30,7 +35,14 @@ export default function AskScreen() {
     setLoading(false);
     if (!res.ok) return setError(res.error);
     setDemo(res.demo);
-    setMessages([...next, { role: 'assistant', text: res.data.text }]);
+    const all: ChatMessage[] = [...next, { role: 'assistant', text: res.data.text }];
+    setMessages(all);
+    record({
+      id: chatId,
+      kind: 'ask',
+      title: all[0].text,
+      text: all.map((m) => `${m.role === 'user' ? 'You' : 'I COULD'}: ${m.text}`).join('\n\n'),
+    });
   }
 
   return (
@@ -44,6 +56,11 @@ export default function AskScreen() {
             <View style={{ width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center', gap: 12, flexGrow: 1 }}>
               {messages.length === 0 && (
                 <EmptyState icon="sparkles-outline" title="Ask anything" body="Chat, explore, discover. I remember what we’ve said in this chat." />
+              )}
+              {messages.length > 1 && (
+                <View style={{ alignSelf: 'flex-end' }}>
+                  <SaveButton id={chatId} />
+                </View>
               )}
               {demo && <Notice>Demo mode. Add an AI key on the server to get real answers.</Notice>}
               {messages.map((m, i) =>
