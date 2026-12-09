@@ -4,6 +4,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
+import { ProfileProvider } from '@/lib/profile';
 import { AppThemeProvider, useAppTheme } from '@/theme/theme-provider';
 
 SplashScreen.preventAutoHideAsync();
@@ -35,6 +36,7 @@ function ThemedApp() {
           contentStyle: { backgroundColor: colors.background },
         }}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="onboarding" options={{ headerShown: false, gestureEnabled: false }} />
       </Stack>
     </ThemeProvider>
   );
@@ -48,7 +50,9 @@ export default function RootLayout() {
   if (!loaded && !error) return null;
   return (
     <AppThemeProvider>
-      <ThemedApp />
+      <ProfileProvider>
+        <ThemedApp />
+      </ProfileProvider>
     </AppThemeProvider>
   );
 }

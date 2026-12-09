@@ -117,19 +117,36 @@ export function Card({ children, style }: { children: ReactNode; style?: StylePr
 }
 
 /** Home grid tile: an icon above a two-line label. */
-export function Tile({ icon, label, onPress }: { icon: IconName; label: string; onPress: () => void }) {
+export function Tile({
+  icon,
+  label,
+  onPress,
+  selected,
+}: {
+  icon: IconName;
+  label: string;
+  onPress: () => void;
+  /** Set (true or false) when the tile is a choice, as on onboarding screen 03. */
+  selected?: boolean;
+}) {
   const c = useTheme();
+  const choice = selected !== undefined;
   return (
     <Pressable
       onPress={onPress}
-      accessibilityRole="button"
+      accessibilityRole={choice ? 'checkbox' : 'button'}
+      accessibilityState={choice ? { checked: selected } : undefined}
       accessibilityLabel={label.replace('\n', ' ')}
       style={({ pressed }) => [
         styles.tile,
-        { backgroundColor: c.surface, borderColor: c.border, transform: [{ scale: pressed ? 0.98 : 1 }] },
+        {
+          backgroundColor: selected ? c.accentSoft : c.surface,
+          borderColor: selected ? c.accent : c.border,
+          transform: [{ scale: pressed ? 0.98 : 1 }],
+        },
       ]}>
-      <Icon name={icon} size={30} />
-      <Text style={[Type.callout, { color: c.text, textAlign: 'center' }]}>{label}</Text>
+      <Icon name={icon} size={30} color={selected ? c.onAccentSoft : undefined} />
+      <Text style={[Type.callout, { color: selected ? c.onAccentSoft : c.text, textAlign: 'center' }]}>{label}</Text>
     </Pressable>
   );
 }
@@ -226,18 +243,21 @@ export function OptionRow({
   selected,
   onPress,
   showRadio = true,
+  multi = false,
 }: {
   icon?: IconName;
   title: string;
   selected?: boolean;
   onPress: () => void;
   showRadio?: boolean;
+  /** Several rows can be picked at once (checkbox instead of radio). */
+  multi?: boolean;
 }) {
   const c = useTheme();
   return (
     <Pressable
       onPress={onPress}
-      accessibilityRole={showRadio ? 'radio' : 'button'}
+      accessibilityRole={showRadio ? (multi ? 'checkbox' : 'radio') : 'button'}
       accessibilityState={showRadio ? { checked: !!selected } : undefined}
       style={({ pressed }) => [
         styles.option,
@@ -250,7 +270,9 @@ export function OptionRow({
       {icon && <Ionicons name={icon} size={20} color={selected ? c.onAccentSoft : c.text} />}
       <Text style={[Type.callout, { flex: 1, color: selected ? c.onAccentSoft : c.text }]}>{title}</Text>
       {showRadio ? (
-        <Ionicons name={selected ? 'radio-button-on' : 'radio-button-off'} size={20} color={selected ? c.accent : c.textSecondary} />
+        <Ionicons
+          name={multi ? (selected ? 'checkmark-circle' : 'ellipse-outline') : selected ? 'radio-button-on' : 'radio-button-off'}
+          size={20} color={selected ? c.accent : c.textSecondary} />
       ) : (
         <Ionicons name="chevron-forward" size={18} color={c.textSecondary} />
       )}
