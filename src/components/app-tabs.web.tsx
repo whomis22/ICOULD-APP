@@ -12,10 +12,19 @@ export default function AppTabs() {
       <TabList asChild>
         <Bar>
           <TabTrigger name="index" href="/" asChild>
-            <TabButton>Reply</TabButton>
+            <TabButton>Home</TabButton>
           </TabTrigger>
-          <TabTrigger name="learn" href="/learn" asChild>
-            <TabButton>Learn</TabButton>
+          <TabTrigger name="explore" href="/explore" asChild>
+            <TabButton>Explore</TabButton>
+          </TabTrigger>
+          <TabTrigger name="history" href="/history" asChild>
+            <TabButton>History</TabButton>
+          </TabTrigger>
+          <TabTrigger name="saved" href="/saved" asChild>
+            <TabButton>Saved</TabButton>
+          </TabTrigger>
+          <TabTrigger name="profile" href="/profile" asChild>
+            <TabButton>Profile</TabButton>
           </TabTrigger>
         </Bar>
       </TabList>
@@ -46,6 +55,6 @@ function TabButton({ children, isFocused, ...props }: TabButtonProps) {
 const styles = StyleSheet.create({
   bar: { position: 'absolute', bottom: Spacing.lg, left: 0, right: 0, alignItems: 'center' },
   inner: { flexDirection: 'row', gap: Spacing.xs, padding: Spacing.xs, borderRadius: Radius.pill, borderWidth: 1 },
-  tab: { paddingVertical: 10, paddingHorizontal: 26, borderRadius: Radius.pill },
-  tabText: { fontSize: 14, fontWeight: '700' },
+  tab: { paddingVertical: 10, paddingHorizontal: 14, borderRadius: Radius.pill },
+  tabText: { fontSize: 13, fontWeight: '600' },
 });
