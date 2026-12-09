@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import type { WritingStyle } from './types';
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
 /**
@@ -15,6 +16,8 @@ export type Profile = {
   /** When they tapped "Start my free trial" (ISO date). Real billing comes with payments. */
   trialStartedAt: string | null;
   onboarded: boolean;
+  /** Screen 14, My writing style. */
+  writingStyle?: WritingStyle;
 };
 
 export const EMPTY_PROFILE: Profile = {

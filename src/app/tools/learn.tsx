@@ -15,9 +15,11 @@ import {
   Title,
   type IconName,
 } from '@/components/ui';
+import { SaveButton } from '@/components/save-button';
 import { Radius, Type } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { post } from '@/lib/api';
+import { useHistory } from '@/lib/history';
 import { pickImage, type PickedImage } from '@/lib/pick-image';
 import { SUBJECTS, type LearnResult, type Subject } from '@/lib/types';
 
@@ -39,6 +41,8 @@ export default function LearnScreen() {
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<LearnResult | null>(null);
   const [demo, setDemo] = useState(false);
+  const [entryId, setEntryId] = useState<string | null>(null);
+  const { record } = useHistory();
 
   async function pick(source: 'camera' | 'library') {
     setError(null);
@@ -56,6 +60,24 @@ export default function LearnScreen() {
     if (!res.ok) return setError(res.error);
     setDemo(res.demo);
     setResult(res.data);
+    const r = res.data;
+    setEntryId(
+      record({
+        id: simpler ? (entryId ?? undefined) : undefined,
+        kind: 'learn',
+        title: `${subject}: ${r.title || question.trim() || 'Photo question'}`,
+        text: [
+          question.trim() || '(Question from a photo)',
+          r.answer ? `Answer: ${r.answer}` : '',
+          r.explanation,
+          r.steps.length ? `Step-by-step:\n${r.steps.map((s, i) => `${i + 1}. ${s}`).join('\n')}` : '',
+          r.remember ? `Remember: ${r.remember}` : '',
+          r.practice ? `Your turn: ${r.practice}` : '',
+        ]
+          .filter(Boolean)
+          .join('\n\n'),
+      }),
+    );
   }
 
   function reset() {
@@ -71,6 +93,7 @@ export default function LearnScreen() {
         <View style={{ alignItems: 'center', gap: 8 }}>
           <Icon name="bulb-outline" size={30} />
           <Title center>Here’s the answer!</Title>
+          <SaveButton id={entryId} />
         </View>
         {demo && <Notice>Demo answer. Add an AI key on the server to get help with your own question.</Notice>}
         {!!result.answer && (

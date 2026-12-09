@@ -2,9 +2,11 @@ import { useState } from 'react';
 import { Text, View } from 'react-native';
 
 import { Body, Button, Card, Icon, Input, Notice, OptionRow, Screen, Title, type IconName } from '@/components/ui';
+import { SaveButton } from '@/components/save-button';
 import { Type } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { post } from '@/lib/api';
+import { useHistory } from '@/lib/history';
 import { THINK_MODES, type ThinkMode, type ThinkResult } from '@/lib/types';
 
 const MODE_ICONS: Record<ThinkMode, IconName> = {
@@ -24,6 +26,8 @@ export default function ThinkScreen() {
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<ThinkResult | null>(null);
   const [demo, setDemo] = useState(false);
+  const [entryId, setEntryId] = useState<string | null>(null);
+  const { record } = useHistory();
 
   async function run() {
     setLoading(true);
@@ -33,6 +37,20 @@ export default function ThinkScreen() {
     if (!res.ok) return setError(res.error);
     setDemo(res.demo);
     setResult(res.data);
+    const r = res.data;
+    setEntryId(
+      record({
+        kind: 'think',
+        title: r.title || prompt,
+        text: [
+          prompt.trim(),
+          ...r.points.map((p, i) => `${i + 1}. ${p.title}\n${p.detail}`),
+          r.next_step ? `Next step: ${r.next_step}` : '',
+        ]
+          .filter(Boolean)
+          .join('\n\n'),
+      }),
+    );
   }
 
   if (result) {
@@ -49,6 +67,9 @@ export default function ThinkScreen() {
           />
         }>
         <Title>{result.title}</Title>
+        <View style={{ alignSelf: 'flex-start' }}>
+          <SaveButton id={entryId} />
+        </View>
         {demo && <Notice>Demo answer. Add an AI key on the server to think through your own situation.</Notice>}
         {result.points.map((p, i) => (
           <Card key={i}>

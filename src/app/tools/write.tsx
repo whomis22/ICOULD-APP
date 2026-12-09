@@ -17,9 +17,13 @@ import {
   Title,
   type IconName,
 } from '@/components/ui';
+import { SaveButton } from '@/components/save-button';
 import { Type } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { post } from '@/lib/api';
+import { useHistory } from '@/lib/history';
+import { useProfile } from '@/lib/profile';
+
 import { TONES, WRITING_TYPES, type Tone, type WriteRequest, type WriteResult, type WritingType } from '@/lib/types';
 
 const TYPE_ICONS: Record<WritingType, IconName> = {
@@ -47,15 +51,20 @@ export default function WriteScreen() {
   const [busy, setBusy] = useState<Busy>(false);
   const [error, setError] = useState<string | null>(null);
   const [demo, setDemo] = useState(false);
+  const [entryId, setEntryId] = useState<string | null>(null);
+  const { record } = useHistory();
+  const { profile } = useProfile();
 
   async function run(revise?: WriteRequest['revise']) {
     setBusy(revise ? revise.instruction : 'generate');
     setError(null);
-    const res = await post<WriteResult>('/api/write', { type, audience, purpose, tone, revise });
+    const res = await post<WriteResult>('/api/write', { type, audience, purpose, tone, revise, style: profile.writingStyle });
     setBusy(false);
     if (!res.ok) return setError(res.error);
     setDemo(res.demo);
     setText(res.data.text);
+    // A revision updates the same history entry instead of adding another.
+    setEntryId(record({ id: revise ? (entryId ?? undefined) : undefined, kind: 'write', title: `${type}: ${purpose.trim()}`, text: res.data.text }));
     setEditing(false);
     setStep('result');
   }
@@ -74,6 +83,7 @@ export default function WriteScreen() {
         </Card>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
           <CopyPill text={text} />
+          <SaveButton id={entryId} />
           <Pill title={editing ? 'Done' : 'Edit'} icon="create-outline" onPress={() => setEditing((e) => !e)} />
           <Pill
             title={busy === 'shorter' ? 'Working…' : 'Make shorter'}

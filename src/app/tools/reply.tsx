@@ -18,9 +18,13 @@ import {
   Title,
   type IconName,
 } from '@/components/ui';
+import { SaveButton } from '@/components/save-button';
 import { Type } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { post } from '@/lib/api';
+import { useHistory } from '@/lib/history';
+import { useProfile } from '@/lib/profile';
+
 import { TONES, type ReplyResult, type Tone } from '@/lib/types';
 
 const QUICK_TONES = ['Friendly', 'Confident', 'Direct', 'Funny', 'Mature', 'Flirty'] as const satisfies readonly Tone[];
@@ -48,15 +52,25 @@ export default function ReplyScreen() {
   const [result, setResult] = useState<ReplyResult | null>(null);
   const [demo, setDemo] = useState(false);
   const [editing, setEditing] = useState(false);
+  const [entryId, setEntryId] = useState<string | null>(null);
+  const { record } = useHistory();
+  const { profile } = useProfile();
 
   async function generate() {
     setLoading(true);
     setError(null);
-    const res = await post<ReplyResult>('/api/reply', { message, tone });
+    const res = await post<ReplyResult>('/api/reply', { message, tone, style: profile.writingStyle });
     setLoading(false);
     if (!res.ok) return setError(res.error);
     setDemo(res.demo);
     setResult(res.data);
+    setEntryId(
+      record({
+        kind: 'reply',
+        title: `Reply to “${message.trim().slice(0, 40)}”`,
+        text: `${res.data.read}\n\n${res.data.replies.map((r, i) => `${i + 1}. ${r}`).join('\n\n')}`,
+      }),
+    );
     setEditing(false);
     setStep('results');
   }
@@ -81,6 +95,7 @@ export default function ReplyScreen() {
           <View style={{ flexDirection: 'row', gap: 10, justifyContent: 'center' }}>
             <Pill title={editing ? 'Done editing' : 'Edit'} icon="create-outline" onPress={() => setEditing((e) => !e)} />
             <CopyPill text={all} title="Copy all" />
+            <SaveButton id={entryId} />
             <Pill title="New tone" icon="color-palette-outline" onPress={() => setStep('compose')} />
           </View>
         }>

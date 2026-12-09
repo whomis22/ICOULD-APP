@@ -21,6 +21,11 @@ Write in plain, natural language. Never claim certainty you don't have, never in
 and never say you looked at an image or file unless it was actually provided.
 Use plain text only: no markdown, no asterisks, no headings. Write maths like 3/4 or x^2.`;
 
+/** The person's saved writing style (screen 14), added to reply and writing requests. */
+function styleLine(style?: string) {
+  return style ? `\nMy usual writing style: ${style}. Follow it unless the tone says otherwise.` : '';
+}
+
 // ---------- Let's reply ----------
 
 const REPLY_SYSTEM = `${HOUSE_RULES}
@@ -36,7 +41,7 @@ export async function reply(ai: AIProvider | null, req: ReplyRequest): Promise<R
   if (!ai) return demoReply(req);
   return ai.json<ReplyResult>({
     system: REPLY_SYSTEM,
-    text: `Tone: ${req.tone}\n\nMessage I received:\n"""\n${req.message.trim()}\n"""`,
+    text: `Tone: ${req.tone}${styleLine(req.style)}\n\nMessage I received:\n"""\n${req.message.trim()}\n"""`,
     schema: obj({ read: str, replies: strArray }),
     tier: 'fast',
     effort: 'low',
@@ -117,7 +122,7 @@ export async function write(ai: AIProvider | null, req: WriteRequest): Promise<W
         `Who it is for: ${req.audience.trim() || '(not given)'}`,
         `Purpose: ${req.purpose.trim()}`,
         `Tone: ${req.tone}`,
-      ].join('\n');
+      ].join('\n') + styleLine(req.style);
   return ai.json<WriteResult>({ system: WRITE_SYSTEM, text, schema: obj({ text: str }), tier: 'fast', effort: 'low' });
 }
 
