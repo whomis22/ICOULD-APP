@@ -17,18 +17,29 @@ import { MaxContentWidth, Radius, Spacing, Type } from '@/constants/theme';
 import { Wordmark } from '@/components/wordmark';
 import { useTheme } from '@/hooks/use-theme';
 
-export function Screen({ title, subtitle, children }: { title: string; subtitle: string; children: ReactNode }) {
+export function Screen({
+  title,
+  subtitle,
+  inStack = false,
+  children,
+}: {
+  title: string;
+  subtitle?: string;
+  /** True for screens pushed on top of the tabs: the native header handles the top inset and back button. */
+  inStack?: boolean;
+  children: ReactNode;
+}) {
   const c = useTheme();
   return (
-    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: c.background }}>
+    <SafeAreaView edges={inStack ? [] : ['top']} style={{ flex: 1, backgroundColor: c.background }}>
       <ScrollView
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={styles.scroll}
+        contentContainerStyle={[styles.scroll, inStack && { paddingTop: Spacing.sm }]}
         contentInsetAdjustmentBehavior="automatic">
         <View style={styles.column}>
-          <Wordmark size={18} />
+          {!inStack && <Wordmark size={18} />}
           <Text style={[styles.title, { color: c.text }]}>{title}</Text>
-          <Text style={[styles.subtitle, { color: c.textSecondary }]}>{subtitle}</Text>
+          {!!subtitle && <Text style={[styles.subtitle, { color: c.textSecondary }]}>{subtitle}</Text>}
           {children}
         </View>
       </ScrollView>
@@ -164,6 +175,79 @@ export function Notice({ children }: { children: ReactNode }) {
   );
 }
 
+/** A tappable row: title, optional description, and a chevron. */
+export function ListRow({
+  title,
+  description,
+  onPress,
+  accessory,
+}: {
+  title: string;
+  description?: string;
+  onPress?: () => void;
+  accessory?: ReactNode;
+}) {
+  const c = useTheme();
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={!onPress}
+      accessibilityRole={onPress ? 'button' : undefined}
+      style={({ pressed }) => [
+        styles.row,
+        { backgroundColor: c.surface, borderColor: c.border, opacity: pressed ? 0.75 : 1 },
+      ]}>
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text style={[styles.rowTitle, { color: c.text }]}>{title}</Text>
+        {!!description && <Text style={[styles.rowDescription, { color: c.textSecondary }]}>{description}</Text>}
+      </View>
+      {accessory ?? (onPress ? <Text style={[styles.chevron, { color: c.textSecondary }]}>›</Text> : null)}
+    </Pressable>
+  );
+}
+
+/** A segmented control for a small set of options, e.g. Dark / Light / System. */
+export function Segmented<T extends string>({
+  options,
+  value,
+  onChange,
+  labels,
+}: {
+  options: readonly T[];
+  value: T;
+  onChange: (v: T) => void;
+  labels?: Partial<Record<T, string>>;
+}) {
+  const c = useTheme();
+  return (
+    <View accessibilityRole="radiogroup" style={[styles.segmented, { backgroundColor: c.surface, borderColor: c.border }]}>
+      {options.map((o) => {
+        const on = o === value;
+        return (
+          <Pressable
+            key={o}
+            onPress={() => onChange(o)}
+            accessibilityRole="radio"
+            accessibilityState={{ checked: on }}
+            style={[styles.segment, on && { backgroundColor: c.accent }]}>
+            <Text style={[styles.segmentText, { color: on ? c.onAccent : c.text }]}>{labels?.[o] ?? o}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+export function EmptyState({ title, body }: { title: string; body: string }) {
+  const c = useTheme();
+  return (
+    <View style={[styles.empty, { borderColor: c.border }]}>
+      <Text style={[styles.rowTitle, { color: c.text, textAlign: 'center' }]}>{title}</Text>
+      <Text style={[styles.rowDescription, { color: c.textSecondary, textAlign: 'center' }]}>{body}</Text>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   scroll: { paddingHorizontal: Spacing.lg, paddingTop: Spacing.lg, paddingBottom: 140 },
   column: { width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center', gap: Spacing.md },
@@ -180,6 +264,14 @@ const styles = StyleSheet.create({
   card: { borderWidth: 1, borderRadius: Radius.lg, padding: Spacing.md + 4, gap: Spacing.sm },
   copy: { alignSelf: 'flex-start', borderWidth: 1, borderRadius: Radius.pill, paddingVertical: 6, paddingHorizontal: 14, marginTop: Spacing.xs },
   copyText: { fontSize: 13, fontWeight: '600' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, borderWidth: 1, borderRadius: Radius.md, paddingVertical: 14, paddingHorizontal: Spacing.md },
+  rowTitle: { ...Type.headline },
+  rowDescription: { ...Type.caption },
+  chevron: { fontSize: 24, lineHeight: 24, fontWeight: '300' },
+  segmented: { flexDirection: 'row', borderWidth: 1, borderRadius: Radius.pill, padding: 4, gap: 4 },
+  segment: { flex: 1, alignItems: 'center', paddingVertical: 10, borderRadius: Radius.pill },
+  segmentText: { fontSize: 14, fontWeight: '500' },
+  empty: { borderWidth: 1, borderStyle: 'dashed', borderRadius: Radius.lg, paddingVertical: Spacing.xl, paddingHorizontal: Spacing.lg, gap: Spacing.xs, alignItems: 'center' },
   notice: { borderWidth: 1, borderStyle: 'dashed', borderRadius: Radius.md, padding: Spacing.md },
   noticeText: { fontSize: 13, lineHeight: 19 },
 });

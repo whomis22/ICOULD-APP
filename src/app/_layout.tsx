@@ -1,7 +1,6 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 
-import AppTabs from '@/components/app-tabs';
 import { AppThemeProvider, useAppTheme } from '@/theme/theme-provider';
 
 function ThemedApp() {
@@ -11,10 +10,27 @@ function ThemedApp() {
     <ThemeProvider
       value={{
         ...base,
-        colors: { ...base.colors, background: colors.background, card: colors.background, text: colors.text, border: colors.border, primary: colors.accent },
+        colors: {
+          ...base.colors,
+          background: colors.background,
+          card: colors.background,
+          text: colors.text,
+          border: colors.border,
+          primary: colors.accent,
+        },
       }}>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
-      <AppTabs />
+      <Stack
+        screenOptions={{
+          headerShadowVisible: false,
+          headerStyle: { backgroundColor: colors.background },
+          headerTintColor: colors.text,
+          headerBackButtonDisplayMode: 'minimal',
+          title: '',
+          contentStyle: { backgroundColor: colors.background },
+        }}>
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      </Stack>
     </ThemeProvider>
   );
 }

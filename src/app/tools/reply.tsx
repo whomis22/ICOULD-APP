@@ -28,7 +28,7 @@ export default function ReplyScreen() {
   }
 
   return (
-    <Screen title="Reply" subtitle="Paste a message or email. Get three ways to answer it.">
+    <Screen inStack title="Message assistant" subtitle="Paste a message or email. Get three ways to answer it.">
       <Label>The message you got</Label>
       <Input value={message} onChangeText={setMessage} placeholder="Paste it here…" />
 

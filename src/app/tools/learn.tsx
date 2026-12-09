@@ -53,7 +53,7 @@ export default function LearnScreen() {
   }
 
   return (
-    <Screen title="Learn" subtitle="Snap your homework or type a question. Understand it step by step.">
+    <Screen inStack title="Learning assistant" subtitle="Snap your homework or type a question. Understand it step by step.">
       <Label>Your homework</Label>
       {photo ? (
         <View style={{ gap: 8 }}>
