@@ -1,21 +1,28 @@
 import { router } from 'expo-router';
 import { View } from 'react-native';
 
-import { EmptyState, Label, ListRow, Screen } from '@/components/ui';
-import { TOOLS } from '@/lib/tools';
+import { Button, Screen, Subtitle, Tile, Title } from '@/components/ui';
+import { Wordmark } from '@/components/wordmark';
 
 export default function HomeScreen() {
   return (
-    <Screen title="What can I help you with?" subtitle="Ask anything. Let’s figure it out.">
-      <Label>Suggested</Label>
-      <View style={{ gap: 10 }}>
-        {TOOLS.map((t) => (
-          <ListRow key={t.id} title={t.title} description={t.description} onPress={() => router.push(t.href)} />
-        ))}
+    <Screen>
+      <View style={{ alignItems: 'center', gap: 6, marginTop: 8, marginBottom: 8 }}>
+        <Wordmark sparkle size={30} />
+        <Title center style={{ marginTop: 12 }}>
+          Hi there ♡
+        </Title>
+        <Subtitle center>What would you like help with?</Subtitle>
       </View>
-
-      <Label>Recent conversations</Label>
-      <EmptyState title="No conversations yet" body="Your recent conversations will appear here." />
+      <View style={{ flexDirection: 'row', gap: 12 }}>
+        <Tile icon="chatbubble-outline" label={'Let’s\nreply'} onPress={() => router.push('/tools/reply')} />
+        <Tile icon="pencil-outline" label={'Let’s\nwrite'} onPress={() => router.push('/tools/write')} />
+      </View>
+      <View style={{ flexDirection: 'row', gap: 12 }}>
+        <Tile icon="bulb-outline" label={'Let’s\nthink'} onPress={() => router.push('/tools/think')} />
+        <Tile icon="school-outline" label={'Help me\nlearn'} onPress={() => router.push('/tools/learn')} />
+      </View>
+      <Button variant="ghost" title="Ask anything" icon="arrow-forward" onPress={() => router.push('/tools/ask')} />
     </Screen>
   );
 }

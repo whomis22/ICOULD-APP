@@ -4,11 +4,12 @@ import { createContext, useContext, useEffect, useMemo, useState, type ReactNode
 import { Colors, type Palette, type Scheme } from '@/constants/theme';
 import { useColorScheme as useSystemScheme } from '@/hooks/use-color-scheme';
 
-export type ThemePreference = 'dark' | 'light' | 'system';
+/** light = lavender, dark = black and white, system = follow the phone. */
+export type ThemePreference = 'light' | 'dark' | 'system';
 
 const STORAGE_KEY = 'icould.themePreference';
-// The brief makes dark mode the first experience; people can switch in Profile.
-const DEFAULT_PREFERENCE: ThemePreference = 'dark';
+// The mockups show the lavender light mode, so the app opens in it.
+const DEFAULT_PREFERENCE: ThemePreference = 'light';
 
 type ThemeContextValue = {
   preference: ThemePreference;
@@ -32,7 +33,7 @@ export function AppThemeProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo<ThemeContextValue>(() => {
-    const scheme: Scheme = preference === 'system' ? (system === 'light' ? 'light' : 'dark') : preference;
+    const scheme: Scheme = preference === 'system' ? (system === 'dark' ? 'dark' : 'light') : preference;
     return {
       preference,
       scheme,
