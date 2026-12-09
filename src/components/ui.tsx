@@ -13,7 +13,8 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
+import { MaxContentWidth, Radius, Spacing, Type } from '@/constants/theme';
+import { Wordmark } from '@/components/wordmark';
 import { useTheme } from '@/hooks/use-theme';
 
 export function Screen({ title, subtitle, children }: { title: string; subtitle: string; children: ReactNode }) {
@@ -25,7 +26,7 @@ export function Screen({ title, subtitle, children }: { title: string; subtitle:
         contentContainerStyle={styles.scroll}
         contentInsetAdjustmentBehavior="automatic">
         <View style={styles.column}>
-          <Text style={[styles.brand, { color: c.textSecondary }]}>I COULD</Text>
+          <Wordmark size={18} />
           <Text style={[styles.title, { color: c.text }]}>{title}</Text>
           <Text style={[styles.subtitle, { color: c.textSecondary }]}>{subtitle}</Text>
           {children}
@@ -84,9 +85,9 @@ export function Chips<T extends string>({
             accessibilityState={{ selected: on }}
             style={[
               styles.chip,
-              { borderColor: on ? c.inverse : c.border, backgroundColor: on ? c.inverse : 'transparent' },
+              { borderColor: on ? c.accent : c.border, backgroundColor: on ? c.accent : 'transparent' },
             ]}>
-            <Text style={[styles.chipText, { color: on ? c.onInverse : c.text }]}>{o}</Text>
+            <Text style={[styles.chipText, { color: on ? c.onAccent : c.text }]}>{o}</Text>
           </Pressable>
         );
       })}
@@ -118,15 +119,15 @@ export function Button({
       style={({ pressed }) => [
         styles.button,
         {
-          backgroundColor: solid ? c.inverse : 'transparent',
-          borderColor: c.inverse,
+          backgroundColor: solid ? c.accent : 'transparent',
+          borderColor: solid ? c.accent : c.border,
           opacity: inactive ? 0.4 : pressed ? 0.75 : 1,
         },
       ]}>
       {loading ? (
-        <ActivityIndicator color={solid ? c.onInverse : c.text} />
+        <ActivityIndicator color={solid ? c.onAccent : c.accent} />
       ) : (
-        <Text style={[styles.buttonText, { color: solid ? c.onInverse : c.text }]}>{title}</Text>
+        <Text style={[styles.buttonText, { color: solid ? c.onAccent : c.text }]}>{title}</Text>
       )}
     </Pressable>
   );
@@ -166,20 +167,19 @@ export function Notice({ children }: { children: ReactNode }) {
 const styles = StyleSheet.create({
   scroll: { paddingHorizontal: Spacing.lg, paddingTop: Spacing.lg, paddingBottom: 140 },
   column: { width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center', gap: Spacing.md },
-  brand: { fontSize: 13, fontWeight: '800', letterSpacing: 4 },
-  title: { fontSize: 34, fontWeight: '800', letterSpacing: -0.8, marginTop: -Spacing.xs },
-  subtitle: { fontSize: 16, lineHeight: 22, marginTop: -Spacing.sm, marginBottom: Spacing.sm },
-  label: { fontSize: 12, fontWeight: '700', letterSpacing: 1.5, textTransform: 'uppercase', marginTop: Spacing.sm },
-  body: { fontSize: 16, lineHeight: 24 },
+  title: { ...Type.display, marginTop: Spacing.sm },
+  subtitle: { ...Type.body, marginTop: -Spacing.sm, marginBottom: Spacing.sm },
+  label: { ...Type.overline, marginTop: Spacing.sm },
+  body: { ...Type.body },
   input: { minHeight: 120, borderWidth: 1, borderRadius: Radius.md, padding: Spacing.md, fontSize: 16, lineHeight: 22 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
   chip: { borderWidth: 1, borderRadius: Radius.pill, paddingVertical: 8, paddingHorizontal: 14 },
-  chipText: { fontSize: 14, fontWeight: '600' },
+  chipText: { fontSize: 14, fontWeight: '500' },
   button: { height: 54, borderRadius: Radius.pill, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', marginTop: Spacing.sm },
-  buttonText: { fontSize: 16, fontWeight: '700', letterSpacing: 0.3 },
+  buttonText: { fontSize: 16, fontWeight: '600' },
   card: { borderWidth: 1, borderRadius: Radius.lg, padding: Spacing.md + 4, gap: Spacing.sm },
   copy: { alignSelf: 'flex-start', borderWidth: 1, borderRadius: Radius.pill, paddingVertical: 6, paddingHorizontal: 14, marginTop: Spacing.xs },
-  copyText: { fontSize: 13, fontWeight: '700' },
+  copyText: { fontSize: 13, fontWeight: '600' },
   notice: { borderWidth: 1, borderStyle: 'dashed', borderRadius: Radius.md, padding: Spacing.md },
   noticeText: { fontSize: 13, lineHeight: 19 },
 });

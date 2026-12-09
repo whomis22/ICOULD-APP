@@ -63,7 +63,7 @@ export default function LearnScreen() {
             contentFit="contain"
           />
           <Pressable onPress={() => setPhoto(null)} accessibilityRole="button">
-            <Text style={{ color: c.textSecondary, fontWeight: '700' }}>Remove photo</Text>
+            <Text style={{ color: c.textSecondary, fontWeight: '600' }}>Remove photo</Text>
           </Pressable>
         </View>
       ) : (
@@ -104,15 +104,15 @@ export default function LearnScreen() {
       {result && (
         <View style={{ gap: 12, marginTop: 8 }}>
           <Label>{result.subject}</Label>
-          <Text style={{ color: c.text, fontSize: 24, fontWeight: '800', letterSpacing: -0.4 }}>{result.title}</Text>
+          <Text style={{ color: c.text, fontSize: 24, fontWeight: '600', letterSpacing: -0.4 }}>{result.title}</Text>
           <Body>{result.simple_explanation}</Body>
 
           {result.steps.map((s, i) => (
             <Card key={i}>
-              <Text style={{ color: c.textSecondary, fontSize: 12, fontWeight: '800', letterSpacing: 1.5 }}>
+              <Text style={{ color: c.textSecondary, fontSize: 12, fontWeight: '600', letterSpacing: 1.5 }}>
                 STEP {i + 1}
               </Text>
-              <Text style={{ color: c.text, fontSize: 17, fontWeight: '700' }}>{s.title}</Text>
+              <Text style={{ color: c.text, fontSize: 17, fontWeight: '600' }}>{s.title}</Text>
               <Body>{s.detail}</Body>
             </Card>
           ))}
@@ -120,8 +120,8 @@ export default function LearnScreen() {
           {!!result.answer &&
             (showAnswer ? (
               <View style={{ backgroundColor: c.inverse, borderRadius: Radius.lg, padding: 20, gap: 6 }}>
-                <Text style={{ color: c.onInverse, fontSize: 12, fontWeight: '800', letterSpacing: 1.5 }}>ANSWER</Text>
-                <Text style={{ color: c.onInverse, fontSize: 18, fontWeight: '700' }}>{result.answer}</Text>
+                <Text style={{ color: c.onInverse, fontSize: 12, fontWeight: '600', letterSpacing: 1.5 }}>ANSWER</Text>
+                <Text style={{ color: c.onInverse, fontSize: 18, fontWeight: '600' }}>{result.answer}</Text>
               </View>
             ) : (
               <Button title="Show the answer" variant="outline" onPress={() => setShowAnswer(true)} />
@@ -129,7 +129,7 @@ export default function LearnScreen() {
 
           {!!result.check_question && (
             <Card>
-              <Text style={{ color: c.textSecondary, fontSize: 12, fontWeight: '800', letterSpacing: 1.5 }}>
+              <Text style={{ color: c.textSecondary, fontSize: 12, fontWeight: '600', letterSpacing: 1.5 }}>
                 YOUR TURN
               </Text>
               <Body>{result.check_question}</Body>
