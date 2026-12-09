@@ -1,10 +1,15 @@
+import { PlayfairDisplay_600SemiBold, useFonts } from '@expo-google-fonts/playfair-display';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
 
 import { AppThemeProvider, useAppTheme } from '@/theme/theme-provider';
 
+SplashScreen.preventAutoHideAsync();
+
 function ThemedApp() {
-  const { scheme, colors } = useAppTheme();
+  const { colors, scheme } = useAppTheme();
   const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
   return (
     <ThemeProvider
@@ -13,7 +18,7 @@ function ThemedApp() {
         colors: {
           ...base.colors,
           background: colors.background,
-          card: colors.background,
+          card: colors.backgroundTop,
           text: colors.text,
           border: colors.border,
           primary: colors.accent,
@@ -23,7 +28,7 @@ function ThemedApp() {
       <Stack
         screenOptions={{
           headerShadowVisible: false,
-          headerStyle: { backgroundColor: colors.background },
+          headerTransparent: true,
           headerTintColor: colors.text,
           headerBackButtonDisplayMode: 'minimal',
           title: '',
@@ -36,6 +41,11 @@ function ThemedApp() {
 }
 
 export default function RootLayout() {
+  const [loaded, error] = useFonts({ PlayfairDisplay_600SemiBold });
+  useEffect(() => {
+    if (loaded || error) SplashScreen.hideAsync();
+  }, [loaded, error]);
+  if (!loaded && !error) return null;
   return (
     <AppThemeProvider>
       <ThemedApp />

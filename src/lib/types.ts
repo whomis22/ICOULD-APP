@@ -1,29 +1,62 @@
-export const TONES = ['Friendly', 'Professional', 'Confident', 'Short', 'Funny', 'Kind but firm'] as const;
+// Shared request/response types for the app and its API routes.
+
+export const TONES = ['Friendly', 'Confident', 'Professional', 'Casual', 'Direct', 'Funny', 'Mature', 'Flirty'] as const;
 export type Tone = (typeof TONES)[number];
 
-export const CHANNELS = ['Text', 'Email', 'Work chat', 'Social DM'] as const;
-export type Channel = (typeof CHANNELS)[number];
+export const SUBJECTS = ['Maths', 'English', 'Science', 'History', 'Geography', 'Other'] as const;
+export type Subject = (typeof SUBJECTS)[number];
 
-export const LEVELS = ['Primary', 'Secondary', 'University', 'Adult learner'] as const;
-export type Level = (typeof LEVELS)[number];
+export const WRITING_TYPES = [
+  'Text message',
+  'Email',
+  'Work message',
+  'Apology',
+  'Application',
+  'Social media caption',
+  'Other',
+] as const;
+export type WritingType = (typeof WRITING_TYPES)[number];
 
-export const MODES = ['Explain it', 'Hints only'] as const;
-export type Mode = (typeof MODES)[number];
+export const THINK_MODES = [
+  'Brainstorm ideas',
+  'Get advice',
+  'Make decisions',
+  'Create a plan',
+  'Solve a problem',
+  'Other',
+] as const;
+export type ThinkMode = (typeof THINK_MODES)[number];
 
-export type ReplyRequest = { message: string; channel: Channel; tone: Tone; goal?: string };
-export type ReplyOption = { label: string; text: string };
-export type ReplyResult = { read: string; options: ReplyOption[] };
+export type ImageInput = { base64: string; mediaType: 'image/jpeg' | 'image/png' | 'image/webp' | 'image/gif' };
 
-export type LearnImage = { base64: string; mediaType: 'image/jpeg' | 'image/png' | 'image/webp' | 'image/gif' };
-export type LearnRequest = { question: string; level: Level; mode: Mode; image?: LearnImage };
-export type LearnStep = { title: string; detail: string };
+export type ReplyRequest = { message: string; tone: Tone };
+export type ReplyResult = { read: string; replies: string[] };
+
+export type LearnRequest = { question: string; subject: Subject; image?: ImageInput; simpler?: boolean };
 export type LearnResult = {
   title: string;
-  subject: string;
-  simple_explanation: string;
-  steps: LearnStep[];
   answer: string;
-  check_question: string;
+  explanation: string;
+  steps: string[];
+  remember: string;
+  practice: string;
 };
+
+export type WriteRequest = {
+  type: WritingType;
+  audience: string;
+  purpose: string;
+  tone: Tone;
+  /** Rework an earlier draft instead of writing a new one. */
+  revise?: { draft: string; instruction: 'shorter' | 'more formal' };
+};
+export type WriteResult = { text: string };
+
+export type ThinkRequest = { mode: ThinkMode; prompt: string };
+export type ThinkResult = { title: string; points: { title: string; detail: string }[]; next_step: string };
+
+export type ChatMessage = { role: 'user' | 'assistant'; text: string };
+export type ChatRequest = { messages: ChatMessage[] };
+export type ChatResult = { text: string };
 
 export type ApiResponse<T> = { ok: true; demo: boolean; data: T } | { ok: false; error: string };
