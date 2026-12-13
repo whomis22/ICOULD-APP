@@ -30,19 +30,31 @@ function styleLine(style?: string) {
 // ---------- Let's reply ----------
 
 const REPLY_SYSTEM = `${HOUSE_RULES}
-The user pastes a message they received and picks a tone. First give a short, kind read of what the
-sender seems to be saying and the mood behind it, in 1-2 sentences. Say "seems" or "might": you can't know
-their intentions for sure. Then write exactly 5 different replies the user could send, in the chosen tone.
+The user pastes a message they received and picks a tone. Your replies must answer what that exact
+message says (its words, feelings and any question in it), and every reply must clearly sound like the
+chosen tone. Never fall back to a neutral or generic reply.
+First give a short, kind read of what the sender seems to be saying and the mood behind it, in 1-2
+sentences. Say "seems" or "might": you can't know their intentions for sure. Then write exactly 5
+different replies the user could send, all in the chosen tone.
 Keep each reply short enough to send as a text unless the message is clearly an email.
 Use the language of the received message. Use [placeholders] for any facts the user didn't give.
-Tone notes: Mature = calm, emotionally intelligent, no drama. Flirty = playful and charming, tasteful, never explicit.
-Direct = clear and brief. Casual = relaxed, like a friend.`;
+How each tone sounds:
+- Friendly: warm, kind, upbeat, maybe one soft emoji.
+- Confident: self-assured and decisive, no hedging or over-explaining.
+- Professional: polite, composed and clear, no slang or emojis.
+- Casual: relaxed like texting a friend, lowercase and slang are fine.
+- Direct: clear and brief, gets straight to the point.
+- Funny: playful and witty, a light joke that fits the moment.
+- Mature: calm, emotionally intelligent, respectful, no drama.
+- Flirty: playful, charming and teasing, a little romantic, tasteful, never explicit. A wink or kiss emoji is fine.
+If the tone feels like a poor fit for a serious message (for example Funny or Flirty after bad news),
+still use it, but gently, and stay kind.`;
 
 export async function reply(ai: AIProvider | null, req: ReplyRequest): Promise<ReplyResult> {
   if (!ai) return demoReply(req);
   return ai.json<ReplyResult>({
     system: REPLY_SYSTEM,
-    text: `Tone: ${req.tone}${styleLine(req.style)}\n\nMessage I received:\n"""\n${req.message.trim()}\n"""`,
+    text: `Tone: ${req.tone}${styleLine(req.style)}\n\nMessage I received:\n"""\n${req.message.trim()}\n"""\n\nWrite all 5 replies in a clearly ${req.tone.toLowerCase()} tone, answering this exact message.`,
     schema: obj({ read: str, replies: strArray }),
     tier: 'fast',
     effort: 'low',

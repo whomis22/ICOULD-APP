@@ -5,25 +5,12 @@
 import type {
   ChatResult,
   LearnResult,
-  ReplyRequest,
-  ReplyResult,
   ThinkResult,
   WriteRequest,
   WriteResult,
 } from '../types';
 
-export function demoReply(req: ReplyRequest): ReplyResult {
-  return {
-    read: `Demo mode: add an AI key to get real replies. In a ${req.tone.toLowerCase()} tone, you'd see a short read of the message here.`,
-    replies: [
-      'I understand. Take care ♡',
-      'Thanks for being honest. I wish you the best.',
-      'Okay, I respect that.',
-      'No worries, hope you’re well.',
-      'That’s fair, take care.',
-    ],
-  };
-}
+export { demoReply } from './demo-replies';
 
 export function demoLearn(): LearnResult {
   return {
